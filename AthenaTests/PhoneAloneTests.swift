@@ -1,5 +1,6 @@
 import AVFoundation
 import BrilliantKit
+import Network
 import XCTest
 
 /// Needs the stand-in Gemini from BrilliantKit/Tools/halo-emulator and
@@ -27,6 +28,24 @@ final class PhoneAloneTests: XCTestCase {
         session.gemini.onTurnComplete?()
     }
 
+    /// Tells the stand-in what to do next.
+    private func gemini(_ command: [String: Any]) async throws -> [String: Any] {
+        let link = NWConnection(host: "127.0.0.1", port: 19770, using: .tcp)
+        link.start(queue: .global())
+        defer { link.cancel() }
+        let line = try JSONSerialization.data(withJSONObject: command) + Data("\n".utf8)
+        link.send(content: line, completion: .contentProcessed { _ in })
+        var reply = Data()
+        while reply.last != 0x0A {
+            reply += try await withCheckedThrowingContinuation { (done: CheckedContinuation<Data, Error>) in
+                link.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { data, _, _, error in
+                    if let data { done.resume(returning: data) } else { done.resume(throwing: error ?? CancellationError()) }
+                }
+            }
+        }
+        return try JSONSerialization.jsonObject(with: reply) as? [String: Any] ?? [:]
+    }
+
     private func waitForEnd(_ seconds: Double) async {
         let limit = Date().addingTimeInterval(seconds)
         while ended == nil, Date() < limit { try? await Task.sleep(for: .milliseconds(100)) }
@@ -38,6 +57,19 @@ final class PhoneAloneTests: XCTestCase {
         await waitForEnd(8)
         XCTAssertEqual(ended, .assistant)
         XCTAssertFalse(session.isListening)
+    }
+
+    /// So that talking over a reply can interrupt it.
+    func testKeepsListeningWhileItSpeaks() async throws {
+        try await session.start(config: VoiceSessionConfig(apiKey: "test", systemInstruction: "test"))
+        _ = try await gemini(["say": "one two three four five six seven eight nine ten eleven twelve"])   // 4 seconds
+        try await Task.sleep(for: .milliseconds(700))
+        XCTAssertTrue(session.isSpeaking)
+        let before = try await gemini(["log": true])["audio_bytes"] as? Int ?? 0
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertTrue(session.isSpeaking)
+        let after = try await gemini(["log": true])["audio_bytes"] as? Int ?? 0
+        XCTAssertGreaterThan(after - before, 16000, "the microphone was off during the reply")
     }
 
     func testQuietStopsTheMicrophone() async throws {

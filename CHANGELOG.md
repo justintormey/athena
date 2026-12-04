@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-04
+
+Needs BrilliantKit 0.7.4.
+
+- Fix: you can talk over an answer on the iPhone, and it stops and listens.
+- Fix: Hush stops the whole answer, not just the part already received.
+
 ## [0.1.2] - 2026-12-04
 
 First version to hold conversations with the real Gemini service, through a virtual Halo. Needs BrilliantKit 0.7.3.
