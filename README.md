@@ -1,0 +1,59 @@
+# Athena
+
+An iPhone app that puts a conversational assistant on Brilliant Labs Halo glasses. Press the button, ask out loud, read the answer on the lens. Ask about something in front of you and it takes one photo. It also works on the iPhone alone, without photos.
+
+Unofficial. Not affiliated with or endorsed by Brilliant Labs or Google; product names belong to their owners.
+
+**Status: 0.1.1, early.** It works in the simulator with Brilliant's emulated Halo and a stand-in for Gemini. It has not yet run on real glasses or held a conversation with the real Gemini service. [What is left to prove](docs/on-real-glasses.md).
+
+## Run it
+
+You need Xcode 16 or newer, an iPhone with iOS 17 or newer, and a Gemini API key from [Google AI Studio](https://aistudio.google.com). Nearly all the code is in [BrilliantKit](https://github.com/justintormey/BrilliantKit), which goes beside this folder:
+
+```
+git clone https://github.com/justintormey/BrilliantKit
+git clone https://github.com/justintormey/athena
+cd athena
+```
+
+To run on an iPhone, create `Local.xcconfig` with your own team and a bundle ID of your own. The simulator does not need it.
+
+```
+DEVELOPMENT_TEAM = YOURTEAMID
+ATHENA_BUNDLE_ID = com.yourname.Athena
+```
+
+Open `Athena.xcodeproj` and run it. Paste your key in Settings and connect the glasses there.
+
+| Button | |
+|---|---|
+| Once | Start or end a conversation |
+| Twice | Take a photo during one |
+| Held 2 seconds | Turns the glasses off (Halo's own behavior) |
+
+## Privacy
+
+- During a conversation, your microphone's sound, any photos and the Personality text in Settings go to Google. Outside one, nothing is sent.
+- On Gemini's free tier, people at Google may read what is sent. [Google's terms](https://ai.google.dev/gemini-api/terms) also have rules about age and region, which matter if you give the app to others.
+- The key is kept in the iPhone's Keychain. Photos stay in memory and are dropped when the conversation ends. The last transcript stays in memory until the next conversation or until the app closes.
+- The lens shows the wearer when the microphone or camera is on. People around you get no signal from Athena.
+
+## Test and change it
+
+`scripts/test.sh` runs the tests with a stand-in for Gemini. It needs Python 3.10 or newer.
+
+To use the app in the simulator with a virtual Halo, run the tests once, then:
+
+```
+cd ../BrilliantKit/Tools/halo-emulator
+.venv/bin/python bridge.py 18765 &
+.venv/bin/python fake_gemini.py 18770 &
+```
+
+In Xcode, under Product > Scheme > Edit Scheme > Run > Arguments, set the environment variables `HALO_PORTS` to `18765` and `GEMINI_ENDPOINT` to `ws://127.0.0.1:18770`.
+
+`project.yml` generates the Xcode project. After changing it or adding files, run `xcodegen generate` (`brew install xcodegen`). Requirements are in [openspec/specs/conversation](openspec/specs/conversation/spec.md).
+
+## License
+
+[MIT](LICENSE). BrilliantKit includes BSD-licensed parts, so a built app you give to others must carry its [third-party notices](https://github.com/justintormey/BrilliantKit/blob/main/THIRD_PARTY_NOTICES.md).

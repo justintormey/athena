@@ -1,0 +1,64 @@
+name: Athena
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  generateEmptyDirectories: true
+
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+
+settings:
+  SWIFT_VERSION: "6.0"
+  MARKETING_VERSION: "0.1.1"
+  CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  BrilliantKit:
+    path: ../BrilliantKit
+
+targets:
+  Athena:
+    type: application
+    platform: iOS
+    sources: [Athena]
+    dependencies:
+      - package: BrilliantKit
+    settings:
+      base:
+        INFOPLIST_FILE: Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: $(ATHENA_BUNDLE_ID)
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Athena
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: Athena listens through the iPhone while you are talking to it without glasses.
+        NSBluetoothAlwaysUsageDescription: Athena connects to your Halo glasses.
+        ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes: [audio, bluetooth-central]
+
+  AthenaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AthenaTests]
+    dependencies:
+      - target: Athena
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+
+schemes:
+  Athena:
+    build:
+      targets:
+        Athena: all
+        AthenaTests: [test]
+    test:
+      targets: [AthenaTests]

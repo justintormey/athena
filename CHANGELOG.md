@@ -1,0 +1,20 @@
+# Changelog
+
+This project follows [Semantic Versioning](https://semver.org/).
+
+## [0.1.1] - 2026-12-04
+
+First public version, under the MIT license. Needs BrilliantKit 0.7.2.
+
+- Fix: a muted conversation stays muted when the glasses drop and reconnect, and muting discards sound not yet sent.
+- Signing team and bundle ID come from `Local.xcconfig`, so anyone can run it on their own iPhone.
+
+## [0.1.0] - 2026-12-04
+
+First version for Halo. Not yet run on glasses or against the real Gemini service.
+
+- Talk through the glasses or the iPhone; replies are spoken and shown on the lens.
+- One photo when a question needs it, or on a double press.
+- The microphone is on only during a conversation, which ends on a press, when you say you're done, or after 60 quiet seconds.
+- Photos stay in memory and are dropped when the conversation ends. The Gemini key is in the Keychain.
+- Choose a pair once by name; only that pair is used.

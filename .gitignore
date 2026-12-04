@@ -1,0 +1,20 @@
+.DS_Store
+DerivedData/
+build/
+xcuserdata/
+.swiftpm/
+
+# Your own signing details and keys
+/Local.xcconfig
+/.local/
+*.p8
+
+# Local working notes and release scripts
+/history.md
+/CLAUDE.md
+/.agents/
+/.claude/
+/ExportOptions.plist
+/scripts/testflight.sh
+/openspec/*
+!/openspec/specs/

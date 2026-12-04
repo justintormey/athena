@@ -1,0 +1,4 @@
+// Put your own values in Local.xcconfig, which git ignores.
+ATHENA_BUNDLE_ID = com.example.Athena
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"
