@@ -2,6 +2,15 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-04
+
+First version to hold conversations with the real Gemini service, through a virtual Halo. Needs BrilliantKit 0.7.3.
+
+- Fix: answers about a photo were made up, because Gemini never saw it. Photos taken with a double press got no answer.
+- Changed: uses `gemini-4-live`. The model choice is gone from Settings, because the other one cannot see photos.
+- Fix: says goodbye once, and the microphone goes off sooner.
+- New: `scripts/live-test.sh` runs a real conversation with your own key.
+
 ## [0.1.1] - 2026-12-04
 
 First public version, under the MIT license. Needs BrilliantKit 0.7.2.

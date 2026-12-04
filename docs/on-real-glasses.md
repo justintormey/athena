@@ -1,11 +1,10 @@
 # To prove on real glasses
 
-Athena passes against an emulator and a stand-in for Gemini. These are what that cannot show. First check the glasses themselves with [Brilliant's own tools](https://docs.brilliant.xyz), then:
+Athena passes against an emulator, with a stand-in for Gemini and with the real service. These are what that cannot show. First check the glasses themselves with [Brilliant's own tools](https://docs.brilliant.xyz), then:
 
 | Check | Pass | Result |
 |---|---|---|
-| A real Gemini conversation, with `look` and `end_conversation` | Both tools get called at the right time | |
-| `gemini-4-live` in Settings > Model | Same as above; otherwise stay on the default | |
+| A real Gemini conversation with a real voice, camera and background noise | `look` and `end_conversation` get called at the right time | |
 | Connect with two pairs in range | The chosen one, 10 of 10 | |
 | Single and double presses | 10 of 10 each | |
 | Spoken questions | 10 readable answers, no leftover text | |

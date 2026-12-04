@@ -26,10 +26,6 @@ final class AthenaModel {
     var voice: GeminiVoice { didSet { defaults.set(voice.rawValue, forKey: "voice") } }
     var persona: String { didSet { defaults.set(persona, forKey: "persona") } }
     var speaksReplies: Bool { didSet { defaults.set(speaksReplies, forKey: "speaksReplies") } }
-    var model: String { didSet { defaults.set(model, forKey: "model") } }
-
-    /// Google's page lists both. Neither has been tried with this version yet.
-    static let models = [GeminiRealtimeClient.defaultModel, "gemini-4-live"]
 
     private let defaults: UserDefaults
     private let keys: KeyStore
@@ -47,7 +43,6 @@ final class AthenaModel {
         voice = defaults.string(forKey: "voice").flatMap(GeminiVoice.init) ?? .aoede
         persona = defaults.string(forKey: "persona") ?? Persona.standard
         speaksReplies = defaults.object(forKey: "speaksReplies") as? Bool ?? true
-        model = defaults.string(forKey: "model") ?? GeminiRealtimeClient.defaultModel
 
         session.onInputTranscript = { [weak self] in self?.add($0, from: .user) }
         session.onOutputTranscript = { [weak self] in self?.add($0, from: .athena) }
@@ -113,7 +108,6 @@ final class AthenaModel {
                 apiKey: key,
                 voice: voice,
                 systemInstruction: persona + "\n\n" + Persona.rules(hasGlasses: hasGlasses),
-                model: model,
                 glasses: glasses,
                 speaksReplies: speaksReplies
             ))

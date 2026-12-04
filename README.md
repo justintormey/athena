@@ -4,7 +4,7 @@ An iPhone app that puts a conversational assistant on Brilliant Labs Halo glasse
 
 Unofficial. Not affiliated with or endorsed by Brilliant Labs or Google; product names belong to their owners.
 
-**Status: 0.1.1, early.** It works in the simulator with Brilliant's emulated Halo and a stand-in for Gemini. It has not yet run on real glasses or held a conversation with the real Gemini service. [What is left to prove](docs/on-real-glasses.md).
+**Status: 0.1.2, early.** It holds real conversations with Gemini, photos included, through Brilliant's emulated Halo in the simulator. It has not yet run on real glasses. [What is left to prove](docs/on-real-glasses.md).
 
 ## Run it
 
@@ -41,6 +41,8 @@ Open `Athena.xcodeproj` and run it. Paste your key in Settings and connect the g
 ## Test and change it
 
 `scripts/test.sh` runs the tests with a stand-in for Gemini. It needs Python 3.10 or newer.
+
+`GEMINI_API_KEY=... scripts/live-test.sh` holds a short real conversation through a virtual Halo, using recorded speech. It uses your key and costs a little.
 
 To use the app in the simulator with a virtual Halo, run the tests once, then:
 

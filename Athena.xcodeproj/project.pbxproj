@@ -12,6 +12,7 @@
 		54E5C34538085BE3225860F5 /* AthenaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B7B99E8DCD0603FEF48E117 /* AthenaApp.swift */; };
 		6AAB80C2D65A9F959A5B6628 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88391C9C5414C3A4D029DDF9 /* SettingsView.swift */; };
 		6E2F2F13FA675EA5DF6D548C /* BrilliantKit in Frameworks */ = {isa = PBXBuildFile; productRef = 801EF49597501321D5DEDA80 /* BrilliantKit */; };
+		6FD00E7AD955060F57ED24CF /* LiveGeminiTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D3193BBB83CA024BF0CF1DD /* LiveGeminiTests.swift */; };
 		74C79C3A51D293E79AF7A846 /* PhoneAloneTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD4079DA961D6B276D004B6 /* PhoneAloneTests.swift */; };
 		79E0AD485F5FD4983D5B8C86 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 330F1C2D6D58BE791ECBF901 /* ContentView.swift */; };
 		BC0E1828300256CAA901A8A6 /* Persona.swift in Sources */ = {isa = PBXBuildFile; fileRef = 901336C615120A053EF1D4C6 /* Persona.swift */; };
@@ -32,6 +33,7 @@
 		0B00DE8D08C7F95C64EB7369 /* AthenaModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthenaModelTests.swift; sourceTree = "<group>"; };
 		1B7B99E8DCD0603FEF48E117 /* AthenaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthenaApp.swift; sourceTree = "<group>"; };
 		330F1C2D6D58BE791ECBF901 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		4D3193BBB83CA024BF0CF1DD /* LiveGeminiTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveGeminiTests.swift; sourceTree = "<group>"; };
 		59DDB7491B7E6E6F5B0202A3 /* AthenaModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AthenaModel.swift; sourceTree = "<group>"; };
 		59FBDD7A5AFDCC5EF95FA558 /* BrilliantKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = BrilliantKit; path = ../BrilliantKit; sourceTree = SOURCE_ROOT; };
 		88391C9C5414C3A4D029DDF9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -68,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				0B00DE8D08C7F95C64EB7369 /* AthenaModelTests.swift */,
+				4D3193BBB83CA024BF0CF1DD /* LiveGeminiTests.swift */,
 				EDD4079DA961D6B276D004B6 /* PhoneAloneTests.swift */,
 			);
 			path = AthenaTests;
@@ -201,6 +204,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				525229792B49B35777747E1B /* AthenaModelTests.swift in Sources */,
+				6FD00E7AD955060F57ED24CF /* LiveGeminiTests.swift in Sources */,
 				74C79C3A51D293E79AF7A846 /* PhoneAloneTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -300,7 +304,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -411,7 +415,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.1.1;
+				MARKETING_VERSION = 0.1.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -45,14 +45,6 @@ struct SettingsView: View {
                 } header: {
                     Text("Personality")
                 }
-
-                Section("Model") {
-                    Picker("Gemini model", selection: $model.model) {
-                        ForEach(AthenaModel.models, id: \.self) { Text($0).tag($0) }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                }
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
