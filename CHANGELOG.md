@@ -2,6 +2,15 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-16
+
+Needs BrilliantKit 0.8.1. Proven in the emulator only.
+
+- Fix: when the glasses drop or restart mid-answer, the rest of the answer plays on the iPhone, and the conversation ends normally afterwards instead of staying open.
+- Fix: one "Wake when I speak" setting holds for every idle sleep, whatever sleep a quiet wake asked for.
+- Fix: a press on glasses that slept because the phone was gone shows NO PHONE CONNECTED again.
+- Docs: the real-glasses checklist says what to do if the speaker link wedges.
+
 ## [0.2.0] - 2026-12-16
 
 Needs BrilliantKit 0.8.0. Proven in the emulator only; [real glasses still to check](docs/on-real-glasses.md).
