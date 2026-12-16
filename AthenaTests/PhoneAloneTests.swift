@@ -2,6 +2,7 @@ import AVFoundation
 import BrilliantKit
 import Network
 import XCTest
+@testable import Athena
 
 /// Needs the stand-in Gemini from BrilliantKit/Tools/halo-emulator and
 /// microphone access. `scripts/test.sh` sets both up.
@@ -70,6 +71,41 @@ final class PhoneAloneTests: XCTestCase {
         XCTAssertTrue(session.isSpeaking)
         let after = try await gemini(["log": true])["audio_bytes"] as? Int ?? 0
         XCTAssertGreaterThan(after - before, 16000, "the microphone was off during the reply")
+    }
+
+    func testSearchSuggestionsAndLocation() async throws {
+        let keys = KeyStore(service: "test.\(UUID().uuidString)")
+        let defaults = UserDefaults(suiteName: UUID().uuidString)!
+        defer { keys.save("") }
+        keys.save("test")
+        func result(_ model: AthenaModel) async throws -> [String: Any] {
+            _ = try await gemini(["reset": true])
+            model.session.gemini.endpoint = URL(string: "ws://127.0.0.1:18770")!
+            await model.start()
+            XCTAssertTrue(model.session.isConnected, model.message ?? "")
+            _ = try await gemini(["tool": "find_location"])
+            for _ in 0..<150 {
+                let results = try await gemini(["log": true])["tool_results"] as? [[String: Any]]
+                if let first = results?.first { return first["response"] as? [String: Any] ?? [:] }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            return [:]
+        }
+
+        // The simulator's real location, set by scripts/test.sh.
+        let allowed = AthenaModel(glasses: BrilliantManager(defaults: defaults), defaults: defaults, keys: keys)
+        let place = try await result(allowed)["near"] as? String
+        XCTAssertTrue(place?.contains("Chicago") == true || place?.contains("41.8") == true, place ?? "no place")
+        allowed.session.gemini.onOutputTranscript?("It is raining.")
+        _ = try await gemini(["send": ["serverContent": ["groundingMetadata": ["searchEntryPoint": ["renderedContent": "<a>weather</a>"]]]]])
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(allowed.transcript.last?.suggestions, "<a>weather</a>")
+        await allowed.session.end()
+
+        let refused = AthenaModel(glasses: BrilliantManager(defaults: defaults), defaults: defaults, keys: keys) { throw Whereabouts.Problem.notAllowed }
+        let problem = try await result(refused)["error"] as? String
+        XCTAssertEqual(problem, "The user has not allowed location. Ask them where they are.")
+        await refused.session.end()
     }
 
     func testQuietStopsTheMicrophone() async throws {

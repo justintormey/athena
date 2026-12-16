@@ -1,10 +1,10 @@
 # Athena
 
-An iPhone app that puts a conversational assistant on Brilliant Labs Halo glasses. Press the button, ask out loud, read the answer on the lens. Ask about something in front of you and it takes one photo. It also works on the iPhone alone, without photos.
+An iPhone app that puts a conversational assistant on Brilliant Labs Halo glasses. Press the button, ask out loud, read the answer on the lens. Ask about something in front of you and it takes one photo. Ask about weather, news or places nearby and it looks them up with Google Search. It also works on the iPhone alone, without photos.
 
 Unofficial. Not affiliated with or endorsed by Brilliant Labs or Google; product names belong to their owners.
 
-**Status: 0.1.3, early.** It holds real conversations with Gemini, photos included, through Brilliant's emulated Halo in the simulator. On an iPhone it has had its first spoken conversations. It has not yet run on real glasses. [What is left to prove](docs/on-real-glasses.md).
+**Status: 0.1.4, early.** It holds real conversations with Gemini, photos included, through Brilliant's emulated Halo in the simulator. On an iPhone it has had its first spoken conversations. It has not yet run on real glasses. [What is left to prove](docs/on-real-glasses.md).
 
 ## Run it
 
@@ -34,6 +34,8 @@ Open `Athena.xcodeproj` and run it. Paste your key in Settings and connect the g
 ## Privacy
 
 - During a conversation, your microphone's sound, any photos and the Personality text in Settings go to Google. Outside one, nothing is sent.
+- When an answer needs current facts, Gemini searches Google. Past a free monthly allowance, [Google charges your key for searches](https://ai.google.dev/gemini-api/docs/pricing).
+- If you allow location, Athena finds your neighborhood and city during a conversation, using Apple's place lookup. It goes to Google only when a question depends on where you are, and is forgotten when the conversation ends. iOS gives no location to a conversation started with the phone locked, so Athena asks where you are.
 - On Gemini's free tier, people at Google may read what is sent. [Google's terms](https://ai.google.dev/gemini-api/terms) also have rules about age and region, which matter if you give the app to others.
 - The key is kept in the iPhone's Keychain. Photos stay in memory and are dropped when the conversation ends. The last transcript stays in memory until the next conversation or until the app closes.
 - The lens shows the wearer when the microphone or camera is on. People around you get no signal from Athena.

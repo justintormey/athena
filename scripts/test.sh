@@ -24,5 +24,7 @@ APP="$(xcodebuild -showBuildSettings "${ARGS[@]}" 2>/dev/null | awk -F' = ' '/ B
 BUNDLE_ID="$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")"
 xcrun simctl install "$SIM" "$APP"
 xcrun simctl privacy "$SIM" grant microphone "$BUNDLE_ID"
+xcrun simctl privacy "$SIM" grant location "$BUNDLE_ID"
+xcrun simctl location "$SIM" set 41.8827,-87.6233   # Millennium Park, Chicago
 TEST_RUNNER_VIRTUAL_HALO=1 xcodebuild test-without-building "${ARGS[@]}" 2>&1 \
     | grep -E "Test Case .*(failed|skipped)|error:|Executed|TEST (EXECUTE )?(SUCCEEDED|FAILED)"

@@ -18,3 +18,4 @@ xcuserdata/
 /scripts/testflight.sh
 /openspec/*
 !/openspec/specs/
+docs/research/

@@ -8,6 +8,8 @@ struct TranscriptEntry: Identifiable, Equatable {
     let id = UUID()
     let speaker: Speaker
     var text: String
+    /// Google's search suggestions, when the answer used search.
+    var suggestions: String?
 }
 
 /// Joins the glasses, the conversation and the screen. BrilliantKit does the work.
@@ -29,12 +31,17 @@ final class AthenaModel {
 
     private let defaults: UserDefaults
     private let keys: KeyStore
+    private let whereabouts = Whereabouts()
+    private let findPlace: @MainActor () async throws -> String
+    private var lookups: [Task<Void, Never>] = []
     private var background = UIBackgroundTaskIdentifier.invalid
 
     init(
         glasses: BrilliantManager, session: VoiceSession = VoiceSession(),
-        defaults: UserDefaults = .standard, keys: KeyStore = KeyStore()
+        defaults: UserDefaults = .standard, keys: KeyStore = KeyStore(),
+        findPlace: (@MainActor () async throws -> String)? = nil
     ) {
+        self.findPlace = findPlace ?? { [whereabouts] in try await whereabouts.find() }
         self.glasses = glasses
         self.session = session
         self.defaults = defaults
@@ -46,6 +53,8 @@ final class AthenaModel {
 
         session.onInputTranscript = { [weak self] in self?.add($0, from: .user) }
         session.onOutputTranscript = { [weak self] in self?.add($0, from: .athena) }
+        session.onSearchSuggestions = { [weak self] in self?.show($0) }
+        session.onToolCall = { [weak self] in self?.handle($0) }
         session.onPhoto = { [weak self] in self?.photo = UIImage(data: $0) }
         session.onEnd = { [weak self] in self?.ended($0) }
         glasses.onButtonSingle = { [weak self] in self?.toggle() }
@@ -102,6 +111,7 @@ final class AthenaModel {
         photo = nil
         message = nil
         holdAwake()
+        lookups.append(Task { await whereabouts.prepare() })
         let hasGlasses = glasses.connectionState == .ready
         do {
             try await session.start(config: VoiceSessionConfig(
@@ -109,6 +119,8 @@ final class AthenaModel {
                 voice: voice,
                 systemInstruction: persona + "\n\n" + Persona.rules(hasGlasses: hasGlasses),
                 glasses: glasses,
+                functionDeclarations: [Whereabouts.tool],
+                searchesWeb: true,
                 speaksReplies: speaksReplies
             ))
         } catch {
@@ -119,6 +131,9 @@ final class AthenaModel {
 
     private func ended(_ reason: VoiceSessionEnd) {
         photo = nil
+        lookups.forEach { $0.cancel() }
+        lookups = []
+        whereabouts.forget()
         if case .failed(let text) = reason { message = text }
     }
 
@@ -127,6 +142,27 @@ final class AthenaModel {
             transcript[transcript.count - 1].text += text
         } else {
             transcript.append(TranscriptEntry(speaker: speaker, text: text))
+        }
+    }
+
+    /// They arrive as the answer ends, so they belong to the latest one.
+    private func show(_ suggestions: String) {
+        guard let answer = transcript.lastIndex(where: { $0.speaker == .athena }) else { return }
+        transcript[answer].suggestions = suggestions
+    }
+
+    private func handle(_ calls: [GeminiToolCall]) {
+        for call in calls {
+            lookups.append(Task {
+                let result: [String: Any]
+                do {
+                    result = ["near": try await findPlace(), "accuracy": "within a few kilometers"]
+                } catch {
+                    result = ["error": "\(error.localizedDescription) Ask them where they are."]
+                }
+                guard !Task.isCancelled else { return }
+                try? await session.gemini.sendToolResponse(id: call.id, name: call.name, result: result)
+            })
         }
     }
 

@@ -11,7 +11,7 @@ configFiles:
 
 settings:
   SWIFT_VERSION: "6.0"
-  MARKETING_VERSION: "0.1.3"
+  MARKETING_VERSION: "0.1.4"
   CURRENT_PROJECT_VERSION: "1"
 
 packages:
@@ -40,6 +40,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSMicrophoneUsageDescription: Athena listens through the iPhone while you are talking to it without glasses.
+        NSLocationWhenInUseUsageDescription: Athena uses roughly where you are to answer things like "breakfast near me", only during a conversation. It goes to Google.
+        NSLocationDefaultAccuracyReduced: true
         NSBluetoothAlwaysUsageDescription: Athena connects to your Halo glasses.
         ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes: [audio, bluetooth-central]

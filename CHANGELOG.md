@@ -2,6 +2,13 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-04
+
+Needs BrilliantKit 0.7.5.
+
+- New: looks things up with Google Search when an answer needs current facts, such as weather, news, scores and places. Google's search suggestions show under those answers.
+- New: "here" and "near me" work, using the iPhone's approximate location if you allow it. Otherwise it asks where you are.
+
 ## [0.1.3] - 2026-12-04
 
 Needs BrilliantKit 0.7.4.

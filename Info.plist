@@ -24,6 +24,10 @@
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Athena connects to your Halo glasses.</string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Athena uses roughly where you are to answer things like "breakfast near me", only during a conversation. It goes to Google.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Athena listens through the iPhone while you are talking to it without glasses.</string>
 	<key>UIBackgroundModes</key>

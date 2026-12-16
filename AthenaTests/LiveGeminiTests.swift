@@ -10,10 +10,14 @@ import XCTest
 final class LiveGeminiTests: XCTestCase {
     private var glasses: BrilliantManager!
     private var session: VoiceSession!
+    private var model: AthenaModel!
+    private var place: String?
+    private var placesAsked = 0
     private var microphone: Task<Void, Never>?
     private var queue: [Data] = []
     private var heard = ""
     private var reply = ""
+    private var answered = Date()
     private var photos = 0
     private var ended: VoiceSessionEnd?
     private var key = ""
@@ -32,8 +36,23 @@ final class LiveGeminiTests: XCTestCase {
         }
         XCTAssertEqual(glasses.connectionState, .ready, glasses.problem ?? "")
         session = VoiceSession()
-        session.onInputTranscript = { [unowned self] in heard += $0 }
-        session.onOutputTranscript = { [unowned self] in reply += $0 }
+        let keys = KeyStore(service: "live")
+        keys.save(key)
+        model = AthenaModel(
+            glasses: glasses, session: session, defaults: UserDefaults(suiteName: UUID().uuidString)!, keys: keys
+        ) { [unowned self] in
+            placesAsked += 1
+            guard let place else { throw Whereabouts.Problem.notAllowed }
+            return place
+        }
+        model.speaksReplies = false   // Quiet. Gemini sends the same either way.
+        let (showHeard, showReply) = (session.onInputTranscript, session.onOutputTranscript)
+        session.onInputTranscript = { [unowned self] in heard += $0; showHeard?($0) }
+        session.onOutputTranscript = { [unowned self] in
+            if reply.isEmpty { answered = Date() }
+            reply += $0
+            showReply?($0)
+        }
         session.onPhoto = { [unowned self] _ in photos += 1 }
         session.onEnd = { [unowned self] in ended = $0 }
     }
@@ -41,17 +60,14 @@ final class LiveGeminiTests: XCTestCase {
     override func tearDown() async throws {
         microphone?.cancel()
         await session?.end()
+        KeyStore(service: "live").save("")
         glasses?.disconnect()
     }
 
     private func start() async throws {
         let begun = Date()
-        // Without a spoken reply the test is quiet. Gemini sends the same either way.
-        try await session.start(config: VoiceSessionConfig(
-            apiKey: key, systemInstruction: Persona.standard + "\n\n" + Persona.rules(hasGlasses: true),
-            model: environment["GEMINI_MODEL"].flatMap { $0.isEmpty ? nil : $0 },
-            glasses: glasses, speaksReplies: false
-        ))
+        await model.start()
+        XCTAssertTrue(session.isConnected, model.message ?? "")
         note("connected after \(seconds(since: begun))")
         // A microphone never stops, so silence goes out between sentences.
         microphone = Task {
@@ -122,6 +138,47 @@ final class LiveGeminiTests: XCTestCase {
         XCTAssertEqual(photos, 1)
         try await until("an answer about the photo", 20) { self.reply.localizedCaseInsensitiveContains("Tuesday") }
         note("reply: \(reply)")
+    }
+
+    /// The search suggestions arrive as an answer ends.
+    private func suggestions() -> String? { model.transcript.last { $0.speaker == .athena }?.suggestions }
+
+    func testLooksUpTheWeatherButNotASum() async throws {
+        try await start()
+        try await say("sum")
+        try await until("the sum", 15) { self.reply.contains("56") || self.reply.localizedCaseInsensitiveContains("fifty") }
+        try await Task.sleep(for: .seconds(5))
+        XCTAssertNil(suggestions(), "searched for a sum")
+
+        let asked = Date()
+        try await say("weather")
+        let finished = Date()
+        try await until("search suggestions", 40) { self.suggestions() != nil }
+        note("heard: \(heard) | reply: \(reply)")
+        note("started answering \(String(format: "%.1f", answered.timeIntervalSince(finished))) s after the question")
+        XCTAssertGreaterThan(answered, asked)
+        XCTAssertLessThan(answered.timeIntervalSince(finished), 4)
+        XCTAssertTrue(suggestions()!.localizedCaseInsensitiveContains("weather"))
+        XCTAssertEqual(placesAsked, 0, "asked where the user is, though they named a city")
+    }
+
+    func testNearMe() async throws {
+        place = "Logan Square, Chicago, IL, United States"
+        try await start()
+        try await say("near")
+        try await until("search suggestions", 45) { self.suggestions() != nil }
+        note("heard: \(heard) | reply: \(reply)")
+        XCTAssertEqual(placesAsked, 1)
+        XCTAssertTrue(suggestions()!.contains("Logan"), suggestions()!)
+    }
+
+    func testNearMeWithoutLocationAsks() async throws {
+        try await start()
+        try await say("near")
+        try await until("a question back", 20) { self.reply.contains("?") }
+        note("heard: \(heard) | reply: \(reply)")
+        XCTAssertEqual(placesAsked, 1)
+        XCTAssertNil(suggestions())
     }
 
     func testAskLookAndSayGoodbye() async throws {

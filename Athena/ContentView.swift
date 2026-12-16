@@ -40,7 +40,7 @@ struct ContentView: View {
             } description: {
                 Text(model.session.isActive
                      ? "Just talk. Say you're done when you're done."
-                     : "Press the button on your glasses, or start here. Your words and any photos go to Google Gemini during a conversation, and nothing is sent outside one.")
+                     : "Press the button on your glasses, or start here. Your words, any photos, and roughly where you are if you allow it go to Google during a conversation. Nothing is sent outside one.")
             }
         } else {
             ScrollView {
@@ -53,6 +53,11 @@ struct ContentView: View {
                             Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
                                 .foregroundStyle(entry.speaker == .user ? .secondary : .primary)
                                 .textSelection(.enabled)
+                            if let suggestions = entry.suggestions {
+                                SearchSuggestions(html: suggestions)
+                                    .frame(height: SearchSuggestions.height)
+                                    .padding(.top, 6)
+                            }
                         }
                     }
                     if let photo = model.photo {
