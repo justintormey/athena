@@ -8,6 +8,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                if let advice = model.firmwareBanner { banner(advice) }
                 transcript
                 footer
             }
@@ -114,6 +115,20 @@ struct ContentView: View {
         }
         .padding()
         .background(.bar)
+    }
+
+    private func banner(_ advice: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+            Text(advice)
+                .font(.footnote)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Dismiss") { model.dismissFirmwareBanner() }
+                .font(.footnote.weight(.semibold))
+        }
+        .padding()
+        .background(Color.orange.opacity(0.15))
     }
 
     private func secondary(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {

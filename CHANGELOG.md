@@ -2,6 +2,17 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-16
+
+Needs BrilliantKit 0.8.0. Proven in the emulator only; [real glasses still to check](docs/on-real-glasses.md).
+
+- New: replies play from the glasses' own speaker. Without glasses, or with Play on the glasses off in Settings, they play on the iPhone or headphones.
+- New: talk over a reply on the glasses and it stops and listens (the glasses cancel their own echo).
+- New: the glasses sleep after 30 seconds without a conversation. A press wakes them and starts a conversation; so does talking near them, unless Wake when I speak is off. A sound with nobody speaking ends after 6 seconds and the glasses sleep again.
+- New: Text position in Settings moves the text on the lens, and is kept.
+- New: a warning, with how to update in Noa, when the glasses' firmware is older than 0.8.35.
+- Changed: the glasses' microphone sound is compressed (LC3) over the link.
+
 ## [0.1.4] - 2026-12-04
 
 Needs BrilliantKit 0.7.5.

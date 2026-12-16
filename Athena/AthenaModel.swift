@@ -28,6 +28,38 @@ final class AthenaModel {
     var voice: GeminiVoice { didSet { defaults.set(voice.rawValue, forKey: "voice") } }
     var persona: String { didSet { defaults.set(persona, forKey: "persona") } }
     var speaksReplies: Bool { didSet { defaults.set(speaksReplies, forKey: "speaksReplies") } }
+    /// Replies play from the glasses' own speaker when they have one; otherwise the iPhone.
+    var repliesOnGlasses: Bool { didSet { defaults.set(repliesOnGlasses, forKey: "repliesOnGlasses") } }
+    /// Sleeping glasses wake when someone talks near them.
+    var wakesOnSound: Bool {
+        didSet {
+            defaults.set(wakesOnSound, forKey: "wakesOnSound")
+            applyStandbyPolicy()
+        }
+    }
+    /// Where the text sits on the lens, in the firmware's steps (-50...50 each way;
+    /// BrilliantKit keeps it in range).
+    var displayPanX: Int {
+        didSet {
+            defaults.set(displayPanX, forKey: "displayPanX")
+            applyPan()
+        }
+    }
+    var displayPanY: Int {
+        didSet {
+            defaults.set(displayPanY, forKey: "displayPanY")
+            applyPan()
+        }
+    }
+
+    /// The firmware warning, until dismissed. It comes back on the next connection.
+    var firmwareBanner: String? { bannerDismissed ? nil : glasses.firmwareAdvice }
+    private var bannerDismissed = false
+
+    /// Glasses go to sleep after this long with no conversation.
+    static let idleAfter: Duration = .seconds(30)
+    /// A conversation a sound started ends quietly if nobody speaks this long. Tests shorten it.
+    var noSpeechLimit: TimeInterval = 6
 
     private let defaults: UserDefaults
     private let keys: KeyStore
@@ -50,6 +82,10 @@ final class AthenaModel {
         voice = defaults.string(forKey: "voice").flatMap(GeminiVoice.init) ?? .aoede
         persona = defaults.string(forKey: "persona") ?? Persona.standard
         speaksReplies = defaults.object(forKey: "speaksReplies") as? Bool ?? true
+        repliesOnGlasses = defaults.object(forKey: "repliesOnGlasses") as? Bool ?? true
+        wakesOnSound = defaults.object(forKey: "wakesOnSound") as? Bool ?? true
+        displayPanX = HaloPan(x: defaults.integer(forKey: "displayPanX"), y: 0).x
+        displayPanY = HaloPan(x: 0, y: defaults.integer(forKey: "displayPanY")).y
 
         session.onInputTranscript = { [weak self] in self?.add($0, from: .user) }
         session.onOutputTranscript = { [weak self] in self?.add($0, from: .athena) }
@@ -62,6 +98,12 @@ final class AthenaModel {
             guard let self, self.session.isActive else { return }
             Task { await self.session.takePhoto() }
         }
+        // The press that wakes sleeping glasses is not also a single press.
+        glasses.onWake = { [weak self] in self?.woke($0) }
+        applyStandbyPolicy()
+        // Until it is set here, the glasses keep the position they have (Noa can set one too).
+        if defaults.object(forKey: "displayPanX") != nil || defaults.object(forKey: "displayPanY") != nil { applyPan() }
+        watchConnection()
     }
 
     static func live() -> AthenaModel {
@@ -99,7 +141,9 @@ final class AthenaModel {
         }
     }
 
-    func start() async {
+    /// - Parameter endsWithoutSpeechAfter: for a conversation a sound started,
+    ///   which ends quietly if it was not someone talking to the glasses.
+    func start(endsWithoutSpeechAfter: TimeInterval? = nil) async {
         guard !session.isActive else { return }
         let key = keys.read()
         guard !key.isEmpty else {
@@ -112,21 +156,26 @@ final class AthenaModel {
         message = nil
         holdAwake()
         lookups.append(Task { await whereabouts.prepare() })
-        let hasGlasses = glasses.connectionState == .ready
         do {
-            try await session.start(config: VoiceSessionConfig(
-                apiKey: key,
-                voice: voice,
-                systemInstruction: persona + "\n\n" + Persona.rules(hasGlasses: hasGlasses),
-                glasses: glasses,
-                functionDeclarations: [Whereabouts.tool],
-                searchesWeb: true,
-                speaksReplies: speaksReplies
-            ))
+            try await session.start(config: config(key: key, endsWithoutSpeechAfter: endsWithoutSpeechAfter))
         } catch {
             message = error.localizedDescription
         }
         letSleep()
+    }
+
+    func config(key: String, endsWithoutSpeechAfter: TimeInterval? = nil) -> VoiceSessionConfig {
+        VoiceSessionConfig(
+            apiKey: key,
+            voice: voice,
+            systemInstruction: persona + "\n\n" + Persona.rules(hasGlasses: glasses.connectionState == .ready),
+            glasses: glasses,
+            functionDeclarations: [Whereabouts.tool],
+            searchesWeb: true,
+            speaksReplies: speaksReplies,
+            replyOutput: repliesOnGlasses ? .automatic : .phone,
+            endsWithoutSpeechAfter: endsWithoutSpeechAfter
+        )
     }
 
     private func ended(_ reason: VoiceSessionEnd) {
@@ -134,7 +183,50 @@ final class AthenaModel {
         lookups.forEach { $0.cancel() }
         lookups = []
         whereabouts.forget()
-        if case .failed(let text) = reason { message = text }
+        switch reason {
+        case .failed(let text):
+            message = text
+        case .noSpeech:
+            // A noise woke the glasses, not a question: back to sleep now, not in 30 seconds.
+            Task { [weak self] in
+                guard let self, !self.session.isActive, self.glasses.connectionState == .ready else { return }
+                try? await self.glasses.enterStandby(soundWake: self.wakesOnSound, listenOnWake: true)
+            }
+        default:
+            break
+        }
+    }
+
+    // MARK: Glasses
+
+    private func woke(_ source: HaloWakeSource) {
+        guard !session.isActive else { return }
+        switch source {
+        case .button: toggle()
+        case .sound: Task { await start(endsWithoutSpeechAfter: noSpeechLimit) }
+        default: break
+        }
+    }
+
+    private func applyStandbyPolicy() {
+        glasses.standbyPolicy = HaloStandbyPolicy(idleAfter: Self.idleAfter, soundWake: wakesOnSound, listenOnWake: true)
+    }
+
+    private func applyPan() {
+        glasses.displayPan = HaloPan(x: displayPanX, y: displayPanY)
+    }
+
+    func dismissFirmwareBanner() { bannerDismissed = true }
+
+    /// Brings the firmware warning back for every new connection.
+    private func watchConnection() {
+        withObservationTracking { _ = glasses.connectionState } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.glasses.connectionState != .ready { self.bannerDismissed = false }
+                self.watchConnection()
+            }
+        }
     }
 
     private func add(_ text: String, from speaker: TranscriptEntry.Speaker) {
