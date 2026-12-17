@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		25924AFDF534814F16F8C68B /* AthenaModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59DDB7491B7E6E6F5B0202A3 /* AthenaModel.swift */; };
-		35BDE73816BB3F5BE673FA56 /* BrilliantKitGemini in Frameworks */ = {isa = PBXBuildFile; productRef = AABE9CA26A807B460F1B8B5A /* BrilliantKitGemini */; };
+		35BDE73816BB3F5BE673FA56 /* BrilliantGemini in Frameworks */ = {isa = PBXBuildFile; productRef = 1C362D9C663B6513D5B0B027 /* BrilliantGemini */; };
 		525229792B49B35777747E1B /* AthenaModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B00DE8D08C7F95C64EB7369 /* AthenaModelTests.swift */; };
 		54E5C34538085BE3225860F5 /* AthenaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B7B99E8DCD0603FEF48E117 /* AthenaApp.swift */; };
 		55FCDDEBC4034E645CF52BF0 /* FakeGlasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2990B870A0BC804DB0A5C215 /* FakeGlasses.swift */; };
@@ -58,7 +58,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6E2F2F13FA675EA5DF6D548C /* BrilliantKit in Frameworks */,
-				35BDE73816BB3F5BE673FA56 /* BrilliantKitGemini in Frameworks */,
+				35BDE73816BB3F5BE673FA56 /* BrilliantGemini in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -145,7 +145,7 @@
 			name = Athena;
 			packageProductDependencies = (
 				801EF49597501321D5DEDA80 /* BrilliantKit */,
-				AABE9CA26A807B460F1B8B5A /* BrilliantKitGemini */,
+				1C362D9C663B6513D5B0B027 /* BrilliantGemini */,
 			);
 			productName = Athena;
 			productReference = 91D7ED0BC255E51EBEAF560B /* Athena.app */;
@@ -319,7 +319,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.2.2;
+				MARKETING_VERSION = 0.2.3;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -430,7 +430,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 0.2.2;
+				MARKETING_VERSION = 0.2.3;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -481,13 +481,13 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		1C362D9C663B6513D5B0B027 /* BrilliantGemini */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BrilliantGemini;
+		};
 		801EF49597501321D5DEDA80 /* BrilliantKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BrilliantKit;
-		};
-		AABE9CA26A807B460F1B8B5A /* BrilliantKitGemini */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = BrilliantKitGemini;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

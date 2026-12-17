@@ -1,5 +1,5 @@
 import BrilliantKit
-import BrilliantKitGemini
+import BrilliantGemini
 import Network
 import UIKit
 import XCTest
@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class LiveGeminiTests: XCTestCase {
     private var glasses: BrilliantManager!
-    private var session: VoiceSession!
+    private var session: GeminiSession!
     private var model: AthenaModel!
     private var place: String?
     private var placesAsked = 0
@@ -20,7 +20,7 @@ final class LiveGeminiTests: XCTestCase {
     private var reply = ""
     private var answered = Date()
     private var photos = 0
-    private var ended: VoiceSessionEnd?
+    private var ended: GeminiSessionEnd?
     private var key = ""
     private let environment = ProcessInfo.processInfo.environment
 
@@ -36,7 +36,7 @@ final class LiveGeminiTests: XCTestCase {
             await glasses.connectAndPrepare(timeout: 20)
         }
         XCTAssertEqual(glasses.connectionState, .ready, glasses.problem ?? "")
-        session = VoiceSession()
+        session = GeminiSession()
         let keys = KeyStore(service: "live")
         keys.save(key)
         model = AthenaModel(
@@ -71,13 +71,21 @@ final class LiveGeminiTests: XCTestCase {
         XCTAssertTrue(session.isConnected, model.message ?? "")
         note("connected after \(seconds(since: begun))")
         // A microphone never stops, so silence goes out between sentences.
+        // The conversation sets the glasses' microphone to LC3 when they cancel their
+        // echo (the emulator does), so the sound goes in the way the glasses send it.
+        let encoder = glasses.haloMicrophoneCodec == .lc3 ? try LC3Encoder() : nil
         microphone = Task {
             let link = NWConnection(host: "127.0.0.1", port: 19765, using: .tcp)
             link.start(queue: .global())
             defer { link.cancel() }
             var next = ContinuousClock.now
             while !Task.isCancelled {
-                let sound = queue.isEmpty ? Data(count: 3200) : queue.removeFirst()
+                var sound = queue.isEmpty ? Data(count: 3200) : queue.removeFirst()
+                if let encoder {
+                    sound = stride(from: 0, to: 3200, by: 320).compactMap {
+                        try? encoder.encode(pcmData: Data(sound[sound.startIndex + $0..<sound.startIndex + $0 + 320]))
+                    }.reduce(Data(), +)
+                }
                 send(["mic": sound.base64EncodedString()], on: link)
                 next += .milliseconds(100)
                 try? await Task.sleep(until: next)

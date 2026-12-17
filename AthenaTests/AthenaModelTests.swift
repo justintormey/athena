@@ -1,5 +1,5 @@
 import BrilliantKit
-import BrilliantKitGemini
+import BrilliantGemini
 import XCTest
 @testable import Athena
 
@@ -142,7 +142,7 @@ final class AthenaModelTests: XCTestCase {
         let model = await ready(fake)
         model.session.gemini.endpoint = gemini.endpoint
         model.noSpeechLimit = 1
-        var ends: [VoiceSessionEnd] = []
+        var ends: [GeminiSessionEnd] = []
         let ended = model.session.onEnd
         model.session.onEnd = { ends.append($0); ended?($0) }
 

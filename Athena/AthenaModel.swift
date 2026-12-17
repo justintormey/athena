@@ -1,5 +1,5 @@
 import BrilliantKit
-import BrilliantKitGemini
+import BrilliantGemini
 import Foundation
 import Observation
 import UIKit
@@ -18,7 +18,7 @@ struct TranscriptEntry: Identifiable, Equatable {
 @Observable
 final class AthenaModel {
     let glasses: BrilliantManager
-    let session: VoiceSession
+    let session: GeminiSession
 
     private(set) var transcript: [TranscriptEntry] = []
     /// The last photo of this conversation. Held in memory only, and dropped when it ends.
@@ -70,7 +70,7 @@ final class AthenaModel {
     private var background = UIBackgroundTaskIdentifier.invalid
 
     init(
-        glasses: BrilliantManager, session: VoiceSession = VoiceSession(),
+        glasses: BrilliantManager, session: GeminiSession = GeminiSession(),
         defaults: UserDefaults = .standard, keys: KeyStore = KeyStore(),
         findPlace: (@MainActor () async throws -> String)? = nil
     ) {
@@ -165,8 +165,8 @@ final class AthenaModel {
         letSleep()
     }
 
-    func config(key: String, endsWithoutSpeechAfter: TimeInterval? = nil) -> VoiceSessionConfig {
-        VoiceSessionConfig(
+    func config(key: String, endsWithoutSpeechAfter: TimeInterval? = nil) -> GeminiSessionConfig {
+        GeminiSessionConfig(
             apiKey: key,
             voice: voice,
             systemInstruction: persona + "\n\n" + Persona.rules(hasGlasses: glasses.connectionState == .ready),
@@ -179,7 +179,7 @@ final class AthenaModel {
         )
     }
 
-    private func ended(_ reason: VoiceSessionEnd) {
+    private func ended(_ reason: GeminiSessionEnd) {
         photo = nil
         lookups.forEach { $0.cancel() }
         lookups = []

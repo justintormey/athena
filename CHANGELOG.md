@@ -2,6 +2,14 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-17
+
+Needs BrilliantKit 0.10.0.
+
+- BrilliantKit's Gemini product is now `BrilliantGemini`, with `GeminiSession` in place of `VoiceSession`; Athena follows the rename.
+- Fix (from BrilliantKit): after a conversation, the glasses' microphone settings go back to what they were before it.
+- Tests: the live Gemini test sends the glasses' microphone as LC3, as the glasses do since BrilliantKit 0.8.0. It had been sending plain PCM, which Gemini could not hear. All five live conversations pass again.
+
 ## [0.2.2] - 2026-12-16
 
 Needs BrilliantKit 0.9.0. No change to what you see.

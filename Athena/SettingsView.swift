@@ -1,5 +1,5 @@
 import BrilliantKit
-import BrilliantKitGemini
+import BrilliantGemini
 import SwiftUI
 
 struct SettingsView: View {
