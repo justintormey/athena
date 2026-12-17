@@ -1,4 +1,5 @@
 import BrilliantKit
+import BrilliantKitGemini
 import XCTest
 @testable import Athena
 

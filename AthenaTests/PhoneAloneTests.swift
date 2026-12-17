@@ -1,5 +1,6 @@
 import AVFoundation
 import BrilliantKit
+import BrilliantKitGemini
 import Network
 import XCTest
 @testable import Athena

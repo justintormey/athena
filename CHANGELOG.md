@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-16
+
+Needs BrilliantKit 0.9.0. No change to what you see.
+
+- BrilliantKit's Gemini conversation is now its own product, `BrilliantKitGemini`; Athena adds it and imports it where it talks to Gemini.
+
 ## [0.2.1] - 2026-12-16
 
 Needs BrilliantKit 0.8.1. Proven in the emulator only.

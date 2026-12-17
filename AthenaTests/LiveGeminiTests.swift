@@ -1,4 +1,5 @@
 import BrilliantKit
+import BrilliantKitGemini
 import Network
 import UIKit
 import XCTest

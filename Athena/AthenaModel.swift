@@ -1,4 +1,5 @@
 import BrilliantKit
+import BrilliantKitGemini
 import Foundation
 import Observation
 import UIKit

@@ -4,7 +4,7 @@ An iPhone app that puts a conversational assistant on Brilliant Labs Halo glasse
 
 Unofficial. Not affiliated with or endorsed by Brilliant Labs or Google; product names belong to their owners.
 
-**Status: 0.2.1, early.** It holds real conversations with Gemini, photos included, through Brilliant's emulated Halo in the simulator. On an iPhone it has had its first spoken conversations. It has not yet run on real glasses, so replies from the glasses' speaker, talking over them, and sleeping and waking are proven only in the emulator. [What is left to prove](docs/on-real-glasses.md).
+**Status: 0.2.2, early.** It holds real conversations with Gemini, photos included, through Brilliant's emulated Halo in the simulator. On an iPhone it has had its first spoken conversations. It has not yet run on real glasses, so replies from the glasses' speaker, talking over them, and sleeping and waking are proven only in the emulator. [What is left to prove](docs/on-real-glasses.md).
 
 ## Run it
 

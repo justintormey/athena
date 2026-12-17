@@ -11,7 +11,7 @@ configFiles:
 
 settings:
   SWIFT_VERSION: "6.0"
-  MARKETING_VERSION: "0.2.1"
+  MARKETING_VERSION: "0.2.2"
   CURRENT_PROJECT_VERSION: "1"
 
 packages:
@@ -25,6 +25,9 @@ targets:
     sources: [Athena]
     dependencies:
       - package: BrilliantKit
+        product: BrilliantKit
+      - package: BrilliantKit
+        product: BrilliantKitGemini
     settings:
       base:
         INFOPLIST_FILE: Info.plist
